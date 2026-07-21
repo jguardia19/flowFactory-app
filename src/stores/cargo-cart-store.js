@@ -1,32 +1,21 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
-import { ref, onMounted } from "vue";
-import { useWebSocketData } from "src/composables/useWebSocketData";
+import { ref } from "vue";
+import { useWebSocketData } from "src/core/websocket/useWebSocketData";
+import { apiGet } from "src/core/http/apiRequest";
 
 export const useCargoCartStore = defineStore("cargoCart", () => {
-  let carritos = ref([]);
+  const carritos = ref([]);
 
   const { connect, sendMessage, loading, error } = useWebSocketData({
-    wsUrl: process.env.WS_URL,
     apiUrl: "convertidora/carts",
     dataRef: carritos,
-    autoConnect: true,
+    autoConnect: false,
   });
 
   async function getAllCarts() {
-    try {
-      const response = await api.get(`convertidora/carts`);
-      if (response.status == 200 || response.status == 201) {
-        carritos.value = response.data;
-      }
-    } catch (e) {
-      console.log(e);
-    }
+    const data = await apiGet("convertidora/carts");
+    if (data != null) carritos.value = data;
   }
-
-  onMounted(() => {
-    getAllCarts();
-  });
 
   return {
     carritos,

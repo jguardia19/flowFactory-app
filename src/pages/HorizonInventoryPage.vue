@@ -143,7 +143,7 @@ import { useRouter } from "vue-router";
 import ModalReturnInventory from "src/components/HorizonInventory/ModalReturnInventory.vue";
 
 // Stores
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 import { useProductsStore } from "src/stores/products-store";
 
 const notification = useNotificationAppStore();

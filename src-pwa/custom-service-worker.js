@@ -6,10 +6,14 @@
  * quasar.config.js > pwa > workboxMode is set to "injectManifest"
  */
 
-import { clientsClaim } from "workbox-core";
-import { precacheAndRoute, cleanupOutdatedCaches } from "workbox-precaching";
-import { registerRoute } from "workbox-routing";
+import { registerRoute, NavigationRoute } from "workbox-routing";
 import { StaleWhileRevalidate, CacheFirst } from "workbox-strategies";
+import {
+  precacheAndRoute,
+  cleanupOutdatedCaches,
+  createHandlerBoundToURL,
+} from "workbox-precaching";
+import { clientsClaim } from "workbox-core";
 
 self.skipWaiting();
 clientsClaim();

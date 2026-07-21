@@ -86,7 +86,7 @@ import modalCajaChica from "src/components/Ingresos-Egresos/modalCajaChica.vue";
 import tableIngresos from "src/components/Ingresos-Egresos/tableIngresos.vue";
 
 //import store
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 const notification = useNotificationAppStore();
 
 //import filter

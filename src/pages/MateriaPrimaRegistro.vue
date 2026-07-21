@@ -182,12 +182,10 @@ const groupedByContainer = computed(() => {
   bobinas.value.forEach(bobina => {
     const container = bobina.num_container;
     const idRegister = bobina.registerId;
-    const received = bobina.received;
     if (!groups[container]) {
       groups[container] = {
         num_container: container,
         id_register: idRegister,
-        received: received,
         bobinas: [],
         total_weight: 0,
         total_bobinas: 0,

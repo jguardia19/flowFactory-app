@@ -148,7 +148,7 @@ import { date } from "quasar";
 import modalRegistroMerma from "src/components/Merma/modalRegistroMerma.vue";
 
 //import store
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 const notification = useNotificationAppStore();
 
 onMounted(() => {

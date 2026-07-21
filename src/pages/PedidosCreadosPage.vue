@@ -175,7 +175,7 @@ import { api } from "src/boot/axios";
 import { ref, onMounted, computed } from "vue";
 import modalDetailPedidoCreado from "src/components/Pedidos/modalDetailPedidoCreado.vue";
 import modalConfirmDelete from "src/components/Pedidos/modalConfirmDelete.vue";
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 
 const notification = useNotificationAppStore();
 

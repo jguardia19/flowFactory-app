@@ -7,28 +7,32 @@ alwaysApply: true
 
 SPA empresarial Vue 3 + Quasar 2 para gestión operativa: producción, almacén, despacho, ventas, finanzas e inventario.
 
+Arquitectura: híbrida **core + shared + (modules futuro)**. Detalle en `ARCHITECTURE.md`.
+
 ## Stack
 
-- **Vue 3** + **Quasar 2** (Vite), **Pinia** + persistedstate, **Axios**, **vue-i18n**, **PWA** (Workbox)
-- API REST en `src/boot/axios.js` → `process.env.API_URL` (dev: localhost/gearManager-api, prod: 192.168.10.101)
-- WebSocket en `process.env.WS_URL` → stores `websocket-store`, `almacen-store-websocket`
+- **Vue 3** + **Quasar 2** (Vite), **Pinia**, **Axios**, **vue-i18n**, **PWA**
+- API: `src/core/http/apiClient.js` → `process.env.API_URL` (boot: `src/boot/axios.js`)
+- WebSocket: `src/core/websocket/websocketManager.js` → `process.env.WS_URL`
+- Sesión: `src/core/auth/authSession.js` (sessionStorage)
 
 ## Estructura clave
 
 | Carpeta | Propósito |
 |---------|-----------|
-| `src/pages/` | Vistas por ruta (~46 páginas) |
-| `src/components/` | UI por dominio (~30 módulos: MateriaPrima, Productos, Pedidos, Despacho…) |
-| `src/layouts/` | LoginLayout, MainLayout, ProduccionLayout, DespachoLayout |
-| `src/stores/` | Estado Pinia por dominio |
-| `src/composables/` | useApi, useForm, useFilterData, useWebSocketData |
-| `src/router/routes.js` | Todas las rutas y roles |
-| `src/boot/` | axios, i18n, directives |
-| `src/utils/` | errorHandler, validation |
+| `src/core/` | Auth, HTTP, WebSocket (infra) |
+| `src/shared/` | UI transversal, composables, utils, notification/dark-mode |
+| `src/modules/` | Reserva feature-modules (Fase 2) |
+| `src/pages/` | Vistas por ruta |
+| `src/components/` | UI por dominio (+ shims hacia shared) |
+| `src/layouts/` | Login, Main, Produccion, Despacho |
+| `src/stores/` | Stores de dominio (+ shims login/notification) |
+| `src/router/` | routes, guards, roleRouteFactory |
+| `src/boot/` | Wrappers Quasar (axios, i18n, directives) |
 
 ## Roles y prefijos URL
 
-Rutas protegidas: `meta.auth: true`. Auth en `sessionStorage.autenticado` + token en `localStorage.auth_token`.
+Rutas protegidas: `meta.auth: true`. Guard + `authSession` validan rol vs prefijo.
 
 | Prefijo | Rol | Layout |
 |---------|-----|--------|
@@ -40,35 +44,22 @@ Rutas protegidas: `meta.auth: true`. Auth en `sessionStorage.autenticado` + toke
 | `/Produccion` | Línea producción | ProduccionLayout |
 | `/AlmacenDespacho` | Almacén despacho | MainLayout |
 | `/Despacho` | Despacho logístico | DespachoLayout |
-| `/configuraciones` | Config sistema | MainLayout |
+| `/configuraciones` | Config sistema | MainLayout (Admin) |
 
-## Stores Pinia
+## Convenciones
 
-`login-store`, `base-store`, `products-store`, `orders-store`, `admin-orders-store`, `orders-seller-store`, `despacho-orders-store`, `ordenes-procesadas-store`, `almacen-store`, `almacen-store-websocket`, `cargo-cart-store`, `websocket-store`, `notificationApp-store`, `dark-mode-store`
-
-## Convenciones de código
-
-- Páginas reutilizadas entre roles (misma page, distinto prefijo en routes.js)
-- Componentes modales: `modal*.vue` dentro de carpeta del dominio
-- API: preferir `useApi()` composable o `api` de `src/boot/axios`
-- Notificaciones: `notificationApp-store`
-- Modal base: `src/components/base/BaseModal.vue`
-
-## Dónde buscar por funcionalidad
-
-| Funcionalidad | Página | Store / Componentes |
-|---------------|--------|---------------------|
-| Pedidos admin | `pages/PedidosPage.vue` | `admin-orders-store`, `components/Pedidos/` |
-| Despacho | `pages/despacho/` | `despacho-orders-store`, `components/Despacho/` |
-| Control salidas | `pages/almacen/ControlSalidasPage.vue` | `almacen-store`, `components/ControlSalidas/` |
-| Materia prima | `pages/MateriaPrimaRegistro.vue` | `components/MateriaPrima/` |
-| Finanzas | `pages/IngresosPage.vue`, `EgresosPage.vue` | `components/Ingresos-Egresos/` |
-| Config usuarios | `pages/configuration/` | `components/Users/`, `typeUser/` |
+- Preferir imports `src/core/...` y `src/shared/...` (existen shims legacy)
+- API: `apiGet`/`apiSend` (`core/http/apiRequest`) o `useApi` (`shared/composables`)
+- WS: `useWebSocketData` desde `core/websocket`
+- Login store: `src/core/auth/login-store`
+- Notificaciones: `src/shared/stores/notificationApp-store`
+- Modal base: `src/shared/ui/BaseModal.vue`
 
 ## Comandos
 
 ```bash
-npm run dev    # quasar dev
-npm run build  # quasar build
+npm run dev
+npm run build
 npm run lint
+npm test
 ```

@@ -205,7 +205,7 @@
 import { ref, reactive, onMounted } from "vue";
 import { api } from "src/boot/axios";
 import { storeToRefs } from "pinia";
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 
 import modalPedido from "src/components/ordenes/modalPedido.vue";
 import modalConfirm from "src/components/ordenes/modalConfirm.vue";

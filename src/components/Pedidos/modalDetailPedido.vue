@@ -306,7 +306,6 @@ const props = defineProps({
   pedido: Object,
   datos: Object,
   details: Array,
-  address: Array,
   services: {
     type: Array,
     default: () => []
@@ -489,10 +488,10 @@ const updateQuantity = (item) => {
 const filterProducts = (val, update) => {
   update(() => {
     if (val === '') {
-      filteredProducts.value = products.value
+      filteredProducts.value = props.products
     } else {
       const needle = val.toLowerCase()
-      filteredProducts.value = products.value.filter(
+      filteredProducts.value = props.products.filter(
         product => product.fullname.toLowerCase().indexOf(needle) > -1
       )
     }

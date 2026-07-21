@@ -8,7 +8,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { useDarkModeStore } from "src/stores/dark-mode-store";
+import { useDarkModeStore } from "src/shared/stores/dark-mode-store";
 
 const darkModeStore = useDarkModeStore();
 

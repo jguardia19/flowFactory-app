@@ -233,7 +233,7 @@ import { api } from "src/boot/axios";
 import { useQuasar } from "quasar";
 
 //import store
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 const notification = useNotificationAppStore();
 const $q = useQuasar();
 

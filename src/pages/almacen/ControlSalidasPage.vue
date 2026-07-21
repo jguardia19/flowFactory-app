@@ -310,43 +310,36 @@
 
 <script setup>
 import { onMounted, reactive, ref, nextTick } from "vue";
-import { api } from "src/boot/axios";
-import { useQuasar } from "quasar";
 
-// Inicializar Quasar para diálogos
-const $q = useQuasar();
+import { useControlSalidasData } from "src/composables/useControlSalidasData";
+import { useFilterData } from "src/composables/useFilterData";
 
-import { dateFormate } from "src/filterDate";
-
-//import store
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
-const notification = useNotificationAppStore();
-
-//import components
 import modalDiscountProduct from "src/components/ControlSalidas/modalDiscountProduct.vue";
 import itemMaterialBobina from "src/components/MateriaPrima/itemMaterialBobina.vue";
 import itemPackaging from "src/components/BolsasEmpaques/itemPackaging.vue";
 import itemHistoryPackaging from "src/components/ControlSalidas/itemHistoryPackaging.vue";
 import modalConfirmReturn from "src/components/ControlSalidas/modalConfirmReturn.vue";
-//import composables
-import { useFilterData } from "src/composables/useFilterData";
+
+const {
+  productos,
+  materiaPrima,
+  ProductionLines,
+  historyWarehouse,
+  historyCoil,
+  getAllDataEmpaques,
+  getAllMateriaPrima,
+  getAllHistory,
+  getAllHistoryExtractionCoil,
+  loadInitialData,
+  discountInventory,
+  outputCoilMaterial,
+  returnCoilMaterial,
+} = useControlSalidasData();
 
 onMounted(async () => {
-  try {
-    productSelect.value = null;
-    await Promise.all([
-      getAllProductionLines(),
-      getAllHistory(),
-      getAllPackagings(),
-      getAllMateriaPrima(),
-      getAllHistoryExtractionCoil(),
-    ]);
-  } catch (e) {
-    console.log(e);
-  }
+  productSelect.value = null;
+  await loadInitialData();
 });
-
-let historyWarehouse = ref([]);
 
 const { searchQuery, filteredData } = useFilterData(historyWarehouse, [
   "name",
@@ -361,55 +354,18 @@ const selectedType = (opcion) => {
   productSelect.value = opcion;
 };
 
-let productos = ref([]);
 const productSelect = ref(null);
-const getAllPackagings = async () => {
-  try {
-    const response = await api.get(`convertidora/packagings`);
-    if (response.status == 200 || response.status == 201) {
-      productos.value = response.data;
-    }
-  } catch (e) {
-    console.log(e);
-  }
-};
 
 const scanner = ref(false);
-let materiaPrima = ref([]);
-const getAllMateriaPrima = async () => {
-  try {
-    const response = await api.get(`convertidora/rawMaterialsCoils`);
-    if (response.status == 200 || response.status == 201) {
-      materiaPrima.value = response.data;
-    }
-  } catch (e) {
-    console.log(e);
-  }
-};
 
 const activeScanner = () => {
   modal_scanner.value = true;
   codigo.value = "";
-  // Enfocar el input oculto después de que el modal se abra
   nextTick(() => {
     if (scannerInput.value) {
       scannerInput.value.focus();
     }
   });
-};
-
-const getAllDataEmpaques = async () => {
-  try {
-    const response = await api.get(`convertidora/packagings`);
-    if (response.status == 200 || response.status == 201) {
-      productos.value = response.data.map((item) => {
-        item.unit_type_id = item.type;
-        return item;
-      });
-    }
-  } catch (e) {
-    console.log(e);
-  }
 };
 
 const modal_add = ref(false);
@@ -420,115 +376,47 @@ let modelAdd = reactive({
   id_production_line: null,
 });
 
-let ProductionLines = ref([]);
-const getAllProductionLines = async () => {
-  try {
-    const response = await api.get(`convertidora/productionLinesActives`);
-    if (response.status == 200) {
-      ProductionLines.value = response.data;
-    }
-  } catch (e) {
-    console.log(e);
-  }
-};
-
 const DiscountProduct = async () => {
   try {
     modelAdd.tipo_producto = productSelect.value;
     modelAdd.amount = parseFloat(modelAdd.amount);
-    const response = await api.post(`convertidora/discountInventory`, modelAdd);
-    if (response.status == 200) {
-      notification.setActiveNotification(
-        "success",
-        "mdi-check-circle",
-        response.data.message
-      );
-      if (productSelect.value === 1) {
-        getAllDataEmpaques();
-      } else {
-        getAllDataMateria();
-      }
-      getAllHistory();
-      closeModal();
-      console.log(response.data);
+    await discountInventory(modelAdd);
+    if (productSelect.value === 1) {
+      getAllDataEmpaques();
+    } else {
+      getAllMateriaPrima();
     }
-  } catch (e) {
-    console.log(e);
-    notification.setActiveNotification(
-      "error",
-      "mdi-alert",
-      e.response.data.message
-    );
+    getAllHistory();
+    closeModal();
+  } catch (_) {
+    /* error notificado en apiSend */
   }
 };
+
 const type = ref(null);
 const product = ref("");
 const selectedProduct = (item) => {
   type.value = item.type;
   product.value = `${item.code}-${item.name}`;
-  modelAdd.id_producto = item.id_package;
-  productSelect.value === 1 ? item.id_package : item.id_materia;
+  modelAdd.id_producto = item.id_package ?? item.id_materia;
   modal_add.value = true;
-};
-
-const getAllHistory = async () => {
-  try {
-    const response = await api.get(`convertidora/historyWarehouse`);
-    if (response.status == 200) {
-      historyWarehouse.value = response.data;
-    }
-  } catch (e) {
-    console.log(e);
-  }
-};
-
-let historyCoil = ref([]);
-/** get history extraction coil */
-const getAllHistoryExtractionCoil = async () => {
-  try {
-    const response = await api.get(`convertidora/historyOutputCoil`);
-    if (response.status == 200) {
-      historyCoil.value = response.data;
-    }
-  } catch (e) {
-    console.log(e);
-  }
 };
 
 const codigo = ref("");
 const escaneando = async () => {
-  try {
-    const id = codigo.value.split("-")[0];
-    let data = { coil_id: parseInt(id) };
-    const response = await api.post(`convertidora/outputCoilMaterial`, data);
-    if (response.status == 200 || response.status == 201) {
-      getAllMateriaPrima();
-      notification.setActiveNotification(
-        "success",
-        "mdi-check-circle",
-        response.data.message
-      );
-      getAllHistoryExtractionCoil();
-    }
-  } catch (e) {
-    console.log(e);
-    notification.setActiveNotification(
-      "error",
-      "mdi-alert",
-      e.response.data.message
-    );
-  }
+  const id = codigo.value.split("-")[0];
+  await outputCoilMaterial(id);
+  getAllMateriaPrima();
+  getAllHistoryExtractionCoil();
 };
 
-const selectedItem = (item) => { };
+const selectedItem = () => {};
 
 const closeModal = () => {
   modelAdd.amount = 0;
   modelAdd.id_producto = null;
   modelAdd.id_production_line = null;
   modelAdd.tipo_producto = null;
-  //productSelect.value = null;
-  //product.value = "";
   modal_add.value = false;
 };
 
@@ -537,7 +425,6 @@ const selectedTab = (valor) => {
   historySelect.value = valor;
 };
 
-// Función para formatear fechas
 const formatDate = (dateString) => {
   if (!dateString) return "";
 
@@ -554,44 +441,21 @@ const formatDate = (dateString) => {
 const modal_confirm_return = ref(false);
 const codeReturn = ref(null);
 const idCoil = ref(null);
-// Función para confirmar el retorno de una bobina
+
 const confirmReturnCoil = (coil) => {
-  console.log(coil);
   codeReturn.value = coil.code;
   idCoil.value = coil.id_coil;
   modal_confirm_return.value = true;
 };
 
-// Función para retornar una bobina al inventario
 const returnCoil = async () => {
   try {
-    // Si el usuario confirma, proceder con la API
-    const response = await api.post("convertidora/returnCoilMaterial", {
-      coil_id: idCoil.value,
-    });
-
-    if (response.status === 200 || response.status === 201) {
-      // Actualizar la lista de historial
-      await getAllHistoryExtractionCoil();
-      // Actualizar el inventario de materia prima
-      await getAllMateriaPrima();
-      // Cerrar el modal de confirmación
-      closeModalReturn();
-      // Mostrar notificación de éxito
-      notification.setActiveNotification(
-        "success",
-        "mdi-check-circle",
-        response.data.message
-      );
-    }
-  } catch (error) {
-    console.error(error);
-    // Mostrar notificación de error
-    notification.setActiveNotification(
-      "error",
-      "mdi-alert-circle",
-      error.response?.data?.message || "Error al retornar la bobina"
-    );
+    await returnCoilMaterial(idCoil.value);
+    await getAllHistoryExtractionCoil();
+    await getAllMateriaPrima();
+    closeModalReturn();
+  } catch (_) {
+    /* error notificado en apiSend */
   }
 };
 
@@ -601,65 +465,44 @@ const closeModalReturn = () => {
   idCoil.value = null;
 };
 
-// Nueva función para procesar el escaneo
 const procesarEscaneo = async () => {
   if (!codigo.value.trim()) return;
 
   try {
-    // Cerrar modal de scanner
     modal_scanner.value = false;
-
-    // Procesar el código escaneado
     await escaneando();
-
-    // Limpiar código
     codigo.value = "";
-  } catch (error) {
-    console.error('Error al procesar escaneo:', error);
-    // Mantener el modal abierto si hay error
+  } catch (_) {
     modal_scanner.value = true;
   }
 };
 
-// Función para cerrar el scanner
 const cerrarScanner = () => {
   modal_scanner.value = false;
   codigo.value = "";
 };
 
-// Función para abrir input manual
 const abrirInputManual = () => {
   modal_scanner.value = false;
   modal_input_manual.value = true;
   codigoManual.value = "";
 };
 
-// Función para cerrar input manual
 const cerrarInputManual = () => {
   modal_input_manual.value = false;
   codigoManual.value = "";
 };
 
-// Función para procesar código manual
 const procesarCodigoManual = async () => {
   if (!codigoManual.value.trim()) return;
 
   try {
-    // Asignar el código manual al código principal
     codigo.value = codigoManual.value;
-
-    // Cerrar modal manual
     modal_input_manual.value = false;
-
-    // Procesar el código
     await escaneando();
-
-    // Limpiar códigos
     codigo.value = "";
     codigoManual.value = "";
-  } catch (error) {
-    console.error('Error al procesar código manual:', error);
-    // Reabrir modal manual si hay error
+  } catch (_) {
     modal_input_manual.value = true;
   }
 };

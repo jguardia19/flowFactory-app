@@ -1,32 +1,21 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
-import { ref, onMounted } from "vue";
-import { useWebSocketData } from "src/composables/useWebSocketData";
+import { ref } from "vue";
+import { useWebSocketData } from "src/core/websocket/useWebSocketData";
+import { apiGet } from "src/core/http/apiRequest";
 
 export const useOrdersProcesadasStore = defineStore("ordersProcesadas", () => {
-  let orders = ref([]);
+  const orders = ref([]);
 
   const { connect, sendMessage, loading, error } = useWebSocketData({
-    wsUrl: process.env.WS_URL,
     apiUrl: "convertidora/orders/status/3",
     dataRef: orders,
-    autoConnect: true,
+    autoConnect: false,
   });
 
   async function getAllOrders() {
-    try {
-      const response = await api.get(`convertidora/orders/status/3`);
-      if (response.status == 200 || response.status == 201) {
-        orders.value = response.data;
-      }
-    } catch (e) {
-      console.log(e);
-    }
+    const data = await apiGet("convertidora/orders/status/3");
+    if (data != null) orders.value = data;
   }
-
-  onMounted(() => {
-    getAllOrders();
-  });
 
   return {
     orders,

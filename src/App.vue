@@ -4,7 +4,7 @@
 </template>
 
 <script setup>
-import notificationApp from "./components/elements/notificationApp.vue";
+import notificationApp from "src/shared/ui/notificationApp.vue";
 defineOptions({
   name: "App",
 });

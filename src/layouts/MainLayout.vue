@@ -129,7 +129,7 @@
             }" />
           </q-list>
         </q-expansion-item>
-        <q-item clickable @click="login.setLogout()">
+        <q-item clickable @click="login.setLogout(router)">
           <q-item-section avatar>
             <q-icon name="mdi-logout" />
           </q-item-section>
@@ -148,12 +148,17 @@
 
 <script setup>
 import { onMounted, ref, watch, computed } from "vue";
-import EssentialLink from "components/EssentialLink.vue";
+import { useRouter } from "vue-router";
+import EssentialLink from "src/shared/ui/EssentialLink.vue";
 import { useQuasar } from "quasar";
-import { api } from "src/boot/axios";
-import { useLoginStore } from "src/stores/login-store";
-import { useDarkModeStore } from "src/stores/dark-mode-store";
+import { apiGet } from "src/core/http/apiRequest";
+import { wsManager } from "src/core/websocket/websocketManager";
+import { isAuthenticated } from "src/core/auth/authSession";
+import { useLoginStore } from "src/core/auth/login-store";
+import { useDarkModeStore } from "src/shared/stores/dark-mode-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 
+const router = useRouter();
 const login = useLoginStore();
 const darkModeStore = useDarkModeStore();
 const $q = useQuasar();
@@ -161,13 +166,15 @@ const $q = useQuasar();
 // Referencia al estado del modo oscuro
 const isDark = ref(darkModeStore.isDarkMode);
 
-//import store
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
 const notification = useNotificationAppStore();
 
 // Inicializar el modo oscuro según la preferencia guardada
 onMounted(() => {
   getAllModulesUser();
+
+  if (isAuthenticated()) {
+    wsManager.connect();
+  }
 
   // Aplicar el modo oscuro si está guardado en el store
   $q.dark.set(isDark.value);
@@ -193,132 +200,6 @@ defineOptions({
   name: "MainLayout",
 });
 
-const linksList = [
-  {
-    title: "Inicio",
-    icon: "mdi-home",
-    link: "/admin",
-  },
-  {
-    title: "Materia Prima",
-    icon: "mdi-sack",
-    link: "/admin/materiaPrima",
-  },
-  {
-    title: "Bolsas/Cajas",
-    icon: "mdi-package-variant",
-    link: "/admin/bolsasEmpaques",
-  },
-  {
-    title: "Productos",
-    icon: "mdi-tag",
-    link: "/admin/productos",
-  },
-  {
-    title: "Producto Final",
-    icon: "mdi-package-variant-closed",
-    link: "/admin/productoFinal",
-  },
-  //view-parallel
-  //file-tree
-  //set-split
-  {
-    title: "Lineas de Producción",
-    icon: "mdi-file-tree",
-    link: "/admin/lineasProduccion",
-  },
-  {
-    title: "Maquinarias",
-    icon: "mdi-cogs",
-    link: "/admin/maquinarias",
-  },
-  {
-    title: "Control de Sálidas",
-    icon: "mdi-human-dolly",
-    link: "/admin/controlSalidas",
-  },
-  {
-    title: "Cargar Productos",
-    icon: "mdi-package-variant-closed-plus",
-    link: "/admin/cargarProductos",
-  },
-  {
-    title: "Carritos",
-    icon: "mdi-dolly",
-    link: "/admin/carritos",
-  },
-  {
-    title: "Andenes",
-    icon: "mdi-warehouse",
-    link: "/admin/andenes",
-  },
-  {
-    title: "Pedidos",
-    icon: "mdi-clipboard-list",
-    link: "/admin/pedidos",
-  },
-  {
-    title: "Ventas",
-    icon: "mdi-sale",
-    link: "/admin/ventas",
-  },
-  {
-    title: "Clientes",
-    icon: "mdi-account-file-text",
-    link: "/admin/clientes",
-  },
-  {
-    title: "Proveedores",
-    icon: "mdi-truck",
-    link: "/admin/proveedores",
-  },
-  {
-    title: "Marcas",
-    icon: "mdi-marker-check",
-    link: "/admin/marcas",
-  },
-  {
-    title: "Colores",
-    icon: "mdi-format-color-fill",
-    link: "/admin/colores",
-  },
-  {
-    title: "Caja Chica",
-    icon: "mdi-cash-register",
-    link: "/admin/cajaChica",
-  },
-  {
-    title: "Pagos",
-    icon: "mdi-cash-plus",
-    link: "/admin/pagos",
-  },
-  {
-    title: "Fletes",
-    icon: "mdi-truck-delivery-outline",
-    link: "/admin/fletes",
-  },
-  {
-    title: "Camiones",
-    icon: "mdi-truck",
-    link: "/admin/camiones",
-  },
-  {
-    title: "Servicio Transporte",
-    icon: "mdi-truck-cargo-container",
-    link: "/admin/servicioTransporte",
-  },
-  {
-    title: "Reportes",
-    icon: "mdi-chart-line",
-    link: "/admin/reportes",
-  },
-  {
-    title: "Vendedores",
-    icon: "mdi-face-agent",
-    link: "/admin/vendedores",
-  },
-];
-
 const leftDrawerOpen = ref(false);
 const miniState = ref(false);
 
@@ -329,16 +210,12 @@ function toggleLeftDrawer() {
 
 let modules = ref([]);
 const getAllModulesUser = async () => {
-  try {
-    const response = await api.get(`rolModules/${login.id_type}`);
-    if (response.status == 200 || response.status == 201) {
-      modules.value = response.data.map((item) => {
-        item.rute = `/${login.rol}${item.rute}`;
-        return item;
-      });
-    }
-  } catch (e) {
-    console.log(e);
+  const data = await apiGet(`rolModules/${login.id_type}`);
+  if (data != null) {
+    modules.value = data.map((item) => {
+      item.rute = `/${login.rol}${item.rute}`;
+      return item;
+    });
   }
 };
 

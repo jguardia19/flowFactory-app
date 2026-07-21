@@ -41,7 +41,7 @@ import modalAddLineProduction from "src/components/LineaProduccion/modalAddLineP
 import modalHistoryLineProduction from "src/components/LineaProduccion/modalHistoryLineProduction.vue";
 
 //import store
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 const notification = useNotificationAppStore()
 
 onMounted(() => {

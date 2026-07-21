@@ -69,7 +69,7 @@ import modalAddEgreso from "src/components/Ingresos-Egresos/modalAddEgreso.vue";
 import tableEgresos from "src/components/Ingresos-Egresos/tableEgresos.vue";
 
 //import store
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 const notification = useNotificationAppStore();
 
 //import filters

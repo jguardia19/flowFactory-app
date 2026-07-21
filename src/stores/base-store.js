@@ -1,8 +1,7 @@
-// Store base reutilizable
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import { api } from "src/boot/axios";
-import { useWebSocketData } from "src/composables/useWebSocketData";
+import { useWebSocketData } from "src/core/websocket/useWebSocketData";
 
 export function createBaseStore(storeName, config) {
   return defineStore(
@@ -18,10 +17,9 @@ export function createBaseStore(storeName, config) {
         loading: wsLoading,
         error: wsError,
       } = useWebSocketData({
-        wsUrl: process.env.WS_URL,
         apiUrl: config.apiUrl,
         dataRef: data,
-        autoConnect: config.autoConnect ?? true,
+        autoConnect: config.autoConnect ?? false,
       });
 
       const fetchData = async (params = {}) => {
@@ -50,7 +48,7 @@ export function createBaseStore(storeName, config) {
       };
     },
     {
-      persist: config.persist ?? true,
+      persist: config.persist ?? false,
     }
   );
 }

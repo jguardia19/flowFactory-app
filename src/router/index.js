@@ -6,15 +6,14 @@ import {
   createWebHashHistory,
 } from "vue-router";
 import routes from "./routes";
-
-/*
- * If not building with SSR mode, you can
- * directly export the Router instantiation;
- *
- * The function below can be async too; either use
- * async/await or return a Promise which resolves
- * with the Router instance.
- */
+import { useLoginStore } from "src/core/auth/login-store";
+import {
+  isAuthenticated,
+  getRol,
+  clearAuthSession,
+  ROLE_ALLOWED_PREFIXES,
+  resolveAuthNavigation,
+} from "src/core/auth/authSession";
 
 export default route(function (/* { store, ssrContext } */) {
   const createHistory = process.env.SERVER
@@ -26,23 +25,39 @@ export default route(function (/* { store, ssrContext } */) {
   const Router = createRouter({
     scrollBehavior: () => ({ left: 0, top: 0 }),
     routes,
-
-    // Leave this as is and make changes in quasar.conf.js instead!
-    // quasar.conf.js -> build -> vueRouterMode
-    // quasar.conf.js -> build -> publicPath
     history: createHistory(process.env.VUE_ROUTER_BASE),
   });
 
   Router.beforeEach((to, from, next) => {
-    let autenticado = sessionStorage.getItem("autenticado");
-    let autorizacion = to.matched.some((record) => record.meta.auth);
+    const loginStore = useLoginStore();
+    loginStore.hydrateFromSession();
 
-    if (autorizacion && !autenticado) {
-      const loginpath = window.location.pathname;
-      next({ name: "", query: { from: loginpath } });
-    } else {
-      next();
+    const autenticado = isAuthenticated();
+    const rol = getRol() || loginStore.rol;
+    const needsAuth = to.matched.some(
+      (record) => record.meta.auth || record.meta.requiresAuth
+    );
+
+    // Sesión corrupta (token sin rol conocido)
+    if (autenticado && !(rol && ROLE_ALLOWED_PREFIXES[rol])) {
+      clearAuthSession();
+      loginStore.clearUserState();
     }
+
+    const redirect = resolveAuthNavigation({
+      toPath: to.fullPath,
+      toName: to.name,
+      autenticado: isAuthenticated(),
+      rol: getRol() || loginStore.rol,
+      needsAuth,
+    });
+
+    if (redirect) {
+      next(redirect);
+      return;
+    }
+
+    next();
   });
 
   return Router;

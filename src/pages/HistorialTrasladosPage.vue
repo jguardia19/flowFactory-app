@@ -215,7 +215,7 @@ import { api } from "src/boot/axios";
 import { date } from "quasar";
 
 // Stores
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 const notification = useNotificationAppStore();
 
 const API_URL = ref("");

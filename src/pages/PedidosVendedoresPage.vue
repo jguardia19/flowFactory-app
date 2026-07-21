@@ -433,7 +433,7 @@ import { date } from "quasar";
 import modalDetailPedido from "src/components/Pedidos/modalDetailPedido.vue";
 
 //import store
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 const notification = useNotificationAppStore();
 
 import { useAdminOrdersStore } from "src/stores/admin-orders-store";

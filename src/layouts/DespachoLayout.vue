@@ -36,7 +36,7 @@
                   <q-item-section>Configuración</q-item-section>
                 </q-item>
                 <q-separator />
-                <q-item clickable v-close-popup @click="login.setLogout()">
+                <q-item clickable v-close-popup @click="login.setLogout(router)">
                   <q-item-section avatar>
                     <q-icon name="mdi-logout" />
                   </q-item-section>
@@ -66,13 +66,20 @@
 
 <script setup>
 import { onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
 import { api } from "src/boot/axios";
-import { useLoginStore } from "src/stores/login-store";
+import { useLoginStore } from "src/core/auth/login-store";
+import { wsManager } from "src/core/websocket/websocketManager";
+import { isAuthenticated } from "src/core/auth/authSession";
 
+const router = useRouter();
 const login = useLoginStore();
 
 onMounted(() => {
   getAllModulesUser();
+  if (isAuthenticated()) {
+    wsManager.connect();
+  }
 });
 
 defineOptions({

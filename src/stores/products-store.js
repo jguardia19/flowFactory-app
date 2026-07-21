@@ -1,50 +1,31 @@
 import { defineStore } from "pinia";
-import { ref, onMounted, computed } from "vue";
-import { api } from "src/boot/axios";
-import { useWebSocketData } from "src/composables/useWebSocketData";
+import { ref, computed } from "vue";
+import { useWebSocketData } from "src/core/websocket/useWebSocketData";
+import { apiGet } from "src/core/http/apiRequest";
 
-export const useProductsStore = defineStore(
-  "productsStore",
-  () => {
-    let productos = ref([]);
+export const useProductsStore = defineStore("productsStore", () => {
+  const productos = ref([]);
 
-    const { connect, sendMessage, loading, error } = useWebSocketData({
-      wsUrl: process.env.WS_URL,
-      apiUrl: "convertidora/products",
-      dataRef: productos,
-      autoConnect: true,
-    });
+  const { connect, sendMessage, loading, error } = useWebSocketData({
+    apiUrl: "convertidora/products",
+    dataRef: productos,
+    autoConnect: false,
+  });
 
-    async function getAllProducts() {
-      try {
-        const response = await api.get(`convertidora/products`);
-        if (response.status == 200 || response.status == 201) {
-          productos.value = response.data;
-        }
-      } catch (e) {
-        console.log(e);
-      }
-    }
-
-    const totalProducts = computed(() => {
-      return productos.value.length;
-    });
-
-    onMounted(() => {
-      getAllProducts();
-    });
-
-    return {
-      productos,
-      loading,
-      error,
-      totalProducts,
-      getAllProducts,
-      connect,
-      sendMessage,
-    };
-  },
-  {
-    persist: true,
+  async function getAllProducts() {
+    const data = await apiGet("convertidora/products");
+    if (data != null) productos.value = data;
   }
-);
+
+  const totalProducts = computed(() => productos.value.length);
+
+  return {
+    productos,
+    loading,
+    error,
+    totalProducts,
+    getAllProducts,
+    connect,
+    sendMessage,
+  };
+});

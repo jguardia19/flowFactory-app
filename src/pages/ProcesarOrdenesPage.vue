@@ -210,7 +210,7 @@ import modalAddProductOrden from "src/components/ProcesarOrdenes/modalAddProduct
 import modalProcesarPedido from "src/components/ProcesarOrdenes/modalProcesarPedido.vue";
 
 //import store
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 const notification = useNotificationAppStore();
 
 import { useOrdersProcesadasStore } from "src/stores/ordenes-procesadas-store";

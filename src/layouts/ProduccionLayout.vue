@@ -13,7 +13,7 @@
             }}</q-tooltip>
           </q-btn>
         </div>
-        <q-btn flat round icon="mdi-logout" @click="login.setLogout()">
+        <q-btn flat round icon="mdi-logout" @click="login.setLogout(router)">
           <q-tooltip class="bg-negative text-white">Cerrar Sesión</q-tooltip>
         </q-btn>
 
@@ -39,9 +39,13 @@ defineOptions({
 });
 import { useQuasar } from "quasar";
 import { onMounted, ref, watch } from "vue";
-import { useLoginStore } from "src/stores/login-store";
-import { useDarkModeStore } from "src/stores/dark-mode-store";
+import { useRouter } from "vue-router";
+import { useLoginStore } from "src/core/auth/login-store";
+import { useDarkModeStore } from "src/shared/stores/dark-mode-store";
+import { wsManager } from "src/core/websocket/websocketManager";
+import { isAuthenticated } from "src/core/auth/authSession";
 
+const router = useRouter();
 const login = useLoginStore();
 const darkModeStore = useDarkModeStore();
 const $q = useQuasar();
@@ -65,7 +69,9 @@ watch(
 );
 
 onMounted(() => {
-
+  if (isAuthenticated()) {
+    wsManager.connect();
+  }
   // Aplicar el modo oscuro si está guardado en el store
   $q.dark.set(isDark.value);
 });

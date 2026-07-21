@@ -175,8 +175,8 @@ import { onMounted, reactive, ref, computed } from "vue";
 import modalCrearPedido from "src/components/Pedidos/modalCrearPedido.vue";
 
 //import store
-import { useLoginStore } from "src/stores/login-store";
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useLoginStore } from "src/core/auth/login-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 import { useProductsStore } from "src/stores/products-store";
 
 const notification = useNotificationAppStore();

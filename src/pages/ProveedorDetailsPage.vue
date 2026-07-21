@@ -200,7 +200,7 @@
 import { ref, onMounted, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { api } from "src/boot/axios";
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 
 const notification = useNotificationAppStore();
 const route = useRoute();

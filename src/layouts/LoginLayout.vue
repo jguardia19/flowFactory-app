@@ -21,7 +21,7 @@
 <script setup>
 import { ref, watch, onMounted } from "vue";
 import { useQuasar } from "quasar";
-import { useDarkModeStore } from "src/stores/dark-mode-store";
+import { useDarkModeStore } from "src/shared/stores/dark-mode-store";
 
 const $q = useQuasar();
 const darkModeStore = useDarkModeStore();

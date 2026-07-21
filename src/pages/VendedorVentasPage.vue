@@ -76,14 +76,14 @@ import { computed, onMounted, reactive, ref } from "vue";
 import { api } from "src/boot/axios";
 
 //import stores
-import { useLoginStore } from "src/stores/login-store";
+import { useLoginStore } from "src/core/auth/login-store";
 const user = useLoginStore();
 
 import { useOrdersSellerStore } from "src/stores/orders-seller-store";
 const ordersSeller = useOrdersSellerStore();
 const { pedidos } = storeToRefs(ordersSeller);
 
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 const notification = useNotificationAppStore();
 
 import { useProductsStore } from "src/stores/products-store";

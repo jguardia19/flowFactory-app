@@ -90,7 +90,7 @@ import { api } from "src/boot/axios";
 import { computed, onMounted, reactive, ref } from "vue";
 
 //import store
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 const notification = useNotificationAppStore();
 
 //import components
@@ -197,7 +197,7 @@ async function createPackingns() {
       "convertidora/packagings",
       modelObjectPacking
     );
-    if ((response.status = 200 || response.status == 201)) {
+    if (response.status == 200 || response.status == 201) {
       notification.setActiveNotification(
         "success",
         "mdi-check-circle",

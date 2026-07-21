@@ -55,7 +55,7 @@ import axios from "axios";
 import { computed, onMounted, reactive, ref } from "vue";
 
 //import store
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 const notification = useNotificationAppStore();
 
 //import components

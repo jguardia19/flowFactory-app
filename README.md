@@ -1,6 +1,8 @@
-# App Convertidora Continental
+# App flowfactory Continental (flowFactory)
 
-SPA empresarial para la gestión operativa de **Convertidora Continental**: producción, almacén, despacho, ventas, finanzas e inventario.
+SPA empresarial para la gestión operativa de **FlowFactory**: producción, almacén, despacho, ventas, finanzas e inventario.
+
+> Arquitectura detallada: ver **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
 
 ## Stack tecnológico
 
@@ -8,11 +10,13 @@ SPA empresarial para la gestión operativa de **Convertidora Continental**: prod
 | ---------------- | ------------------------------------- |
 | Framework        | Vue 3 + Quasar 2                      |
 | Build            | Vite (`@quasar/app-vite`)             |
-| Estado           | Pinia + `pinia-plugin-persistedstate` |
-| HTTP             | Axios                                 |
-| i18n             | vue-i18n (es-ES, en-US, zh-CN)        |
+| Estado           | Pinia (+ persistedstate selectivo)    |
+| HTTP             | Axios + `utils/apiRequest` / `useApi` |
+| Tiempo real      | WebSocket único (`websocketManager`)  |
+| i18n             | vue-i18n (`es-ES`, `en-US`)           |
 | PWA              | Workbox (`src-pwa/`)                  |
-| Routing          | Vue Router (history mode)             |
+| Routing          | Vue Router (history) + guards por rol |
+| Tests            | Vitest                                |
 | Código de barras | vue3-barcode                          |
 
 ## Requisitos
@@ -23,18 +27,12 @@ SPA empresarial para la gestión operativa de **Convertidora Continental**: prod
 ## Inicio rápido
 
 ```bash
-# Instalar dependencias
 npm install
-
-# Servidor de desarrollo
-npm run dev
-
-# Build de producción (SPA)
-npm run build
-
-# Lint y formato
+npm run dev      # quasar dev
+npm run build    # quasar build
 npm run lint
 npm run format
+npm test         # vitest
 ```
 
 El servidor de desarrollo abre el navegador automáticamente (`quasar.config.js` → `devServer.open: true`).
@@ -49,7 +47,7 @@ Copia `.env.example` y ajusta según tu entorno:
 VITE_API_URL=http://localhost/gearManager-api/public/api/
 VITE_WS_URL=ws://localhost:8080
 VITE_DEBUG_MODE=false
-VITE_APP_NAME=Convertidora Continental
+VITE_APP_NAME=FlowFactory
 VITE_APP_VERSION=1.0.0
 VITE_ENABLE_PWA=true
 VITE_ENABLE_ANALYTICS=false
@@ -57,168 +55,115 @@ VITE_ENABLE_ANALYTICS=false
 
 ### Valores por defecto en `quasar.config.js`
 
-| Variable     | Valor por defecto            |
-| ------------ | ---------------------------- |
-| `API_URL`    | `http://192.168.10.101/api/` |
-| `WS_URL`     | `ws://192.168.10.101:8081`   |
-| `publicPath` | `/`                          |
-| Router mode  | `history`                    |
+| Variable     | Dev                                            | Prod                         |
+| ------------ | ---------------------------------------------- | ---------------------------- |
+| `API_URL`    | `http://localhost/gearManager-api/public/api/` | `http://192.168.10.101/api/` |
+| `WS_URL`     | (según config)                                 | `ws://192.168.10.101:8081`   |
+| `publicPath` | `/`                                            | `/`                          |
+| Router mode  | `history`                                      | `history`                    |
 
 ## Estructura del proyecto
 
 ```
-app_convertidora_continental/
-├── public/                         # Assets estáticos (logos, iconos PWA)
-├── src/                            # Código fuente principal
-│   ├── boot/                       # Inicialización al arrancar la app
-│   │   ├── axios.js                # Cliente HTTP + interceptors
-│   │   ├── i18n.js                 # Internacionalización
-│   │   ├── directives.js           # Directivas globales
-│   │   └── dark-mode.js            # Modo oscuro
-│   ├── layouts/                    # Shells por rol/contexto
-│   │   ├── LoginLayout.vue
-│   │   ├── MainLayout.vue          # Admin, Operaciones, Almacén, etc.
-│   │   ├── ProduccionLayout.vue
-│   │   └── DespachoLayout.vue
-│   ├── pages/                      # Vistas por ruta (~54 páginas)
-│   │   ├── almacen/                # Módulo almacén
-│   │   ├── configuration/          # Usuarios, tipos, módulos
-│   │   ├── despacho/               # Despacho y detalle
-│   │   └── *.vue                   # Páginas raíz
-│   ├── components/                 # UI por dominio de negocio (~30 módulos)
-│   │   ├── base/                   # BaseModal, etc.
-│   │   ├── elements/               # notificationApp, etc.
-│   │   ├── skeleton/               # Loaders
-│   │   ├── MateriaPrima/
-│   │   ├── Productos/
-│   │   ├── Pedidos/
-│   │   ├── Proveedores/
-│   │   ├── Vendedores/
-│   │   ├── Ingresos-Egresos/
-│   │   ├── CajaChica/
-│   │   ├── Despacho/
-│   │   ├── andenes/
-│   │   ├── carritos/
-│   │   └── ... (más módulos)
-│   ├── stores/                     # Pinia stores
-│   ├── composables/                # Lógica reutilizable
-│   ├── router/                     # routes.js + index.js
-│   ├── utils/                      # errorHandler, validation
-│   ├── directives/                 # v-focus
-│   ├── i18n/                       # es-ES, en-US, zh-CN
-│   ├── css/                        # Estilos globales + design tokens
-│   └── assets/                     # Imágenes, SVG, GIF
-├── src-pwa/                        # Service worker y manifest PWA
-├── quasar.config.js                # Config Quasar (API, WS, build)
-├── package.json
-├── jsconfig.json
-└── .env.example
+flowfactory-web/
+├── public/
+├── src/
+│   ├── core/                  # Auth, HTTP, WebSocket
+│   │   ├── auth/
+│   │   ├── http/
+│   │   └── websocket/
+│   ├── shared/                # UI/utils/composables transversales
+│   │   ├── ui/
+│   │   ├── composables/
+│   │   ├── utils/
+│   │   └── stores/
+│   ├── modules/               # Reserva feature-modules (Fase 2)
+│   ├── boot/                  # Wrappers Quasar (axios thin, i18n, …)
+│   ├── layouts/
+│   ├── pages/
+│   ├── components/            # Dominio (+ shims a shared/ui)
+│   ├── stores/                # Dominio (+ shims login/notification)
+│   ├── router/
+│   ├── i18n/
+│   └── test/
+├── ARCHITECTURE.md
+├── quasar.config.js
+└── package.json
 ```
 
 ## Roles y rutas
 
-La app está organizada por **prefijos de rol** en la URL. Todas las rutas protegidas requieren autenticación (`meta.auth: true`).
+Rutas protegidas: `meta.auth: true`. Sesión en `sessionStorage` vía `core/auth/authSession.js`. El guard valida autenticación **y** rol vs prefijo de URL.
 
-| Prefijo            | Rol                 | Layout           |
-| ------------------ | ------------------- | ---------------- |
-| `/`                | Login               | LoginLayout      |
-| `/Admin`           | Administrador       | MainLayout       |
-| `/Operaciones`     | Operaciones         | MainLayout       |
-| `/Vendedora`       | Vendedor/a          | MainLayout       |
-| `/Almacen`         | Almacén             | MainLayout       |
-| `/Produccion`      | Línea de producción | ProduccionLayout |
-| `/AlmacenDespacho` | Almacén despacho    | MainLayout       |
-| `/Despacho`        | Despacho logístico  | DespachoLayout   |
-| `/configuraciones` | Config del sistema  | MainLayout       |
+| Prefijo            | Rol                 | Layout             |
+| ------------------ | ------------------- | ------------------ |
+| `/`                | Login               | LoginLayout        |
+| `/Admin`           | Administrador       | MainLayout         |
+| `/Operaciones`     | Operaciones         | MainLayout         |
+| `/Vendedora`       | Vendedor/a          | MainLayout         |
+| `/Almacen`         | Almacén             | MainLayout         |
+| `/Produccion`      | Línea de producción | ProduccionLayout   |
+| `/AlmacenDespacho` | Almacén despacho    | MainLayout         |
+| `/Despacho`        | Despacho logístico  | DespachoLayout     |
+| `/configuraciones` | Config del sistema  | MainLayout (Admin) |
 
-### Módulos por rol
+Admin y Operaciones comparten rutas hijas vía `src/router/roleRouteFactory.js` (Admin añade módulos de finanzas).
 
-**Admin / Operaciones**
+### Módulos por rol (resumen)
 
-- Materia prima, productos, producto final
-- Proveedores, líneas de producción
-- Andenes, carritos, camiones, servicio de transporte
-- Vendedores, clientes, pedidos, ventas
-- Procesar órdenes, pedidos enviados/creados
-- Inventario de productos, inventario Horizon
-- Historial de traslados, registro de merma
-- Control de salidas, cargar productos, bolsas/empaques
-- Marcas, colores
-
-**Admin (solo finanzas)**
-
-- Ingresos, egresos
-- Cuentas bancos, envío de dinero (cuentas Supernova)
-- Historial de caja chica
-
-**Vendedora**
-
-- Clientes, pedidos, ventas, pedidos enviados
-
-**Almacén**
-
-- Control de salidas, bolsas/empaques, cargar productos
-- Órdenes de pedidos, carritos, inventario, pedidos enviados
-
-**Configuraciones**
-
-- Usuarios, tipos de usuario, módulos
+- **Admin / Operaciones:** materia prima, productos, proveedores, líneas, andenes, carritos, vendedores, clientes, pedidos, inventario, control de salidas, etc.
+- **Admin (solo):** ingresos, egresos, cuentas bancos, envío de dinero, historial caja chica, registro merma.
+- **Vendedora:** clientes, pedidos, ventas, pedidos enviados.
+- **Almacén:** control salidas, empaques, cargar productos, órdenes, carritos, inventario.
+- **Configuraciones:** usuarios, tipos de usuario, módulos.
 
 ## Stores (Pinia)
 
-| Store                      | Propósito              |
-| -------------------------- | ---------------------- |
-| `login-store`              | Autenticación y sesión |
-| `base-store`               | Store base compartido  |
-| `products-store`           | Productos              |
-| `orders-store`             | Pedidos generales      |
-| `admin-orders-store`       | Pedidos admin          |
-| `orders-seller-store`      | Pedidos vendedor       |
-| `despacho-orders-store`    | Pedidos despacho       |
-| `ordenes-procesadas-store` | Órdenes procesadas     |
-| `almacen-store`            | Almacén                |
-| `almacen-store-websocket`  | Almacén en tiempo real |
-| `cargo-cart-store`         | Carritos de carga      |
-| `websocket-store`          | WebSocket global       |
-| `notificationApp-store`    | Notificaciones         |
-| `dark-mode-store`          | Tema oscuro            |
+| Store                                     | Propósito                            |
+| ----------------------------------------- | ------------------------------------ |
+| `login-store` (`core/auth`)               | Login / logout / hidratación         |
+| `products-store`                          | Productos + WS                       |
+| `orders-store`                            | Pedidos almacén                      |
+| `admin-orders-store`                      | Pedidos admin                        |
+| `orders-seller-store`                     | Pedidos vendedor                     |
+| `despacho-orders-store`                   | Despacho                             |
+| `ordenes-procesadas-store`                | Órdenes procesadas                   |
+| `almacen-store`                           | Andenes / loading docks              |
+| `cargo-cart-store`                        | Carritos                             |
+| `notificationApp-store` (`shared/stores`) | Toasts e historial                   |
+| `dark-mode-store` (`shared/stores`)       | Tema oscuro                          |
+| `base-store`                              | Factory opcional (`createBaseStore`) |
 
-Los stores usan `pinia-plugin-persistedstate` para persistir estado en localStorage.
+Las listas en vivo **no** deben persistirse en localStorage (fuente = API/WS). Preferir persist solo para preferencias UI (p. ej. dark mode).
 
-## Composables y utilidades
+## Composables y utilidades clave
 
-| Archivo                   | Función               |
-| ------------------------- | --------------------- |
-| `useApi.js`               | Llamadas API          |
-| `useForm.js`              | Manejo de formularios |
-| `useFilterData.js`        | Filtrado de datos     |
-| `useFechData.js`          | Fetch de datos        |
-| `useEmailAvailability.js` | Validación de email   |
-| `useWebSocketData.js`     | Datos en tiempo real  |
-| `errorHandler.js`         | Manejo de errores     |
-| `validation.js`           | Validaciones          |
+| Archivo                              | Función                          |
+| ------------------------------------ | -------------------------------- |
+| `core/auth/authSession.js`           | Token, rol, sesión, guards puros |
+| `core/http/apiRequest.js`            | GET/POST usables en stores       |
+| `core/http/apiClient.js`             | Instancia Axios + interceptors   |
+| `shared/composables/useApi.js`       | HTTP en componentes              |
+| `core/websocket/useWebSocketData.js` | Suscripción al WS compartido     |
+| `core/websocket/websocketManager.js` | Una sola conexión WebSocket      |
+| `shared/composables/useForm.js`      | Formularios / validación         |
+| `shared/utils/validation.js`         | Reglas de validación             |
 
-## Arquitectura
+## Arquitectura (resumen)
 
-```
-┌─────────────────────────────────────────────────┐
-│  UI Layer                                       │
-│  pages/ → components/ → layouts/                │
-├─────────────────────────────────────────────────┤
-│  Logic Layer                                    │
-│  stores/ (Pinia) + composables/ + utils/        │
-├─────────────────────────────────────────────────┤
-│  Infrastructure                                 │
-│  router/ + boot/ (axios, i18n) + src-pwa/       │
-├─────────────────────────────────────────────────┤
-│  Backend                                        │
-│  REST API + WebSocket                           │
-└─────────────────────────────────────────────────┘
-```
+SPA **híbrida** (`core/` + `shared/` + dominio legacy + `modules/` futuro):
+
+1. **UI** — `pages` / `components` / `layouts`
+2. **Estado de dominio** — Pinia en `stores/`
+3. **Shared** — UI/composables/utils transversales
+4. **Core** — auth, HTTP, WebSocket
+5. **Backend** — REST API + WebSocket
+
+Detalle, diagramas y convenciones: **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
 
 ## Despliegue en Laragon (Windows)
 
-Guía para desplegar la SPA en **Laragon** con dominio local `http://convertidora/`.
+Guía para desplegar la SPA en **Laragon** con dominio local `http://flowFactory/`.
 
 ### Requisitos de despliegue
 
@@ -248,10 +193,10 @@ El build queda en `dist/spa/`.
 Crea la carpeta del sitio:
 
 ```
-C:\laragon\www\convertidora\
+C:\laragon\www\flowfactory\
 ```
 
-Copia **todo** el contenido de `dist/spa/` dentro de esa carpeta. El archivo `index.html` debe quedar directamente en `convertidora\`.
+Copia **todo** el contenido de `dist/spa/` dentro de esa carpeta. El archivo `index.html` debe quedar directamente en `flowfactory\`.
 
 ### 3. Resolver el dominio local
 
@@ -264,27 +209,27 @@ C:\Windows\System32\drivers\etc\hosts
 Agrega:
 
 ```
-127.0.0.1  convertidora
-::1        convertidora
+127.0.0.1  flowfactory
+::1        flowfactory
 ```
 
 ### 4. VirtualHost HTTP (puerto 80)
 
-Crea `C:\laragon\etc\apache2\sites-enabled\convertidora.conf`:
+Crea `C:\laragon\etc\apache2\sites-enabled\flowfactoryconf`:
 
 ```apache
 <VirtualHost *:80>
-  ServerName convertidora
-  DocumentRoot "C:/laragon/www/convertidora"
+  ServerName flowfactory
+  DocumentRoot "C:/laragon/www/flowfactory"
 
-  <Directory "C:/laragon/www/convertidora">
+  <Directory "C:/laragon/www/flowfactory">
     AllowOverride All
     Require all granted
   </Directory>
 
   DirectoryIndex index.html
-  ErrorLog  "C:/laragon/log/apache/convertidora-error.log"
-  CustomLog "C:/laragon/log/apache/convertidora-access.log" combined
+  ErrorLog  "C:/laragon/log/apache/flowfactory-error.log"
+  CustomLog "C:/laragon/log/apache/flowfactory-access.log" combined
 </VirtualHost>
 ```
 
@@ -296,7 +241,7 @@ LoadModule rewrite_module modules/mod_rewrite.so
 
 ### 5. `.htaccess` (fallback SPA)
 
-Crea `C:\laragon\www\convertidora\.htaccess`:
+Crea `C:\laragon\www\flowfactory\.htaccess`:
 
 ```apache
 # Evita que Apache "negocie" index.hash.js como index.html
@@ -322,7 +267,7 @@ Options -MultiViews
 ### 6. Reiniciar y probar
 
 - En Laragon → **Restart** (o reinicia Apache)
-- Abre **http://convertidora/**
+- Abre **http://flowfactory/**
 
 ### 7. HTTPS (opcional)
 
@@ -330,11 +275,11 @@ Options -MultiViews
 2. Genera certificado con mkcert:
    ```bash
    mkcert -install
-   mkcert convertidora
+   mkcert flowfactory
    ```
 3. Mueve los archivos a `C:\laragon\etc\ssl\`
-4. Crea `convertidora-ssl.conf` con el VirtualHost en puerto 443
-5. Reinicia Apache y abre **https://convertidora/**
+4. Crea `flowfactory-ssl.conf` con el VirtualHost en puerto 443
+5. Reinicia Apache y abre **https://flowfactory/**
 
 ### 8. Proxy `/api` (opcional)
 
@@ -352,20 +297,22 @@ ProxyPassReverse /api http://api.local/
 | ------------------------------------- | --------------------------------------------------- |
 | Pantalla en blanco + MIME `text/html` | Verificar `.htaccess` con `Options -MultiViews`     |
 | 404 al refrescar rutas                | Falta fallback SPA en `.htaccess`                   |
-| No resuelve `convertidora`            | Faltan entradas en `hosts`                          |
+| No resuelve `flowfactory`             | Faltan entradas en `hosts`                          |
 | HTTPS error (SSL)                     | Generar cert con `mkcert` y configurar vhost `:443` |
 | Contenido mixto                       | Usar siempre `https://` en recursos                 |
 
-**Logs:** `C:\laragon\log\apache\convertidora-error.log`
+**Logs:** `C:\laragon\log\apache\flowfactory-error.log`
 
 ## Scripts disponibles
 
-| Comando          | Descripción                       |
-| ---------------- | --------------------------------- |
-| `npm run dev`    | Servidor de desarrollo Quasar     |
-| `npm run build`  | Build de producción               |
-| `npm run lint`   | ESLint en `.js` y `.vue`          |
-| `npm run format` | Prettier en archivos del proyecto |
+| Comando              | Descripción                   |
+| -------------------- | ----------------------------- |
+| `npm run dev`        | Servidor de desarrollo Quasar |
+| `npm run build`      | Build de producción           |
+| `npm run lint`       | ESLint en `.js` y `.vue`      |
+| `npm run format`     | Prettier                      |
+| `npm test`           | Tests unitarios (Vitest)      |
+| `npm run test:watch` | Vitest en modo watch          |
 
 ## Autor
 

@@ -65,10 +65,10 @@ import { useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 
 //import components
-import BtnInstallPwa from "src/components/BtnInstallPwa.vue";
+import BtnInstallPwa from "src/shared/ui/BtnInstallPwa.vue";
 //import stores
-import { useLoginStore } from "src/stores/login-store";
-import { useDarkModeStore } from "src/stores/dark-mode-store";
+import { useLoginStore } from "src/core/auth/login-store";
+import { useDarkModeStore } from "src/shared/stores/dark-mode-store";
 
 const router = useRouter();
 

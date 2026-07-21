@@ -1,45 +1,28 @@
 import { defineStore } from "pinia";
-import { ref, onMounted } from "vue";
-import { api } from "src/boot/axios";
-import { useWebSocketData } from "src/composables/useWebSocketData";
+import { ref } from "vue";
+import { useWebSocketData } from "src/core/websocket/useWebSocketData";
+import { apiGet } from "src/core/http/apiRequest";
 
-export const useAlmacenStore = defineStore(
-  "almacenStore",
-  () => {
-    let andenes = ref([]);
+export const useAlmacenStore = defineStore("almacenStore", () => {
+  const andenes = ref([]);
 
-    const { connect, sendMessage, loading, error } = useWebSocketData({
-      wsUrl: process.env.WS_URL,
-      apiUrl: "convertidora/loadingdocks/status",
-      dataRef: andenes,
-      autoConnect: true,
-    });
+  const { connect, sendMessage, loading, error } = useWebSocketData({
+    apiUrl: "convertidora/loadingdocks/status",
+    dataRef: andenes,
+    autoConnect: false,
+  });
 
-    async function getAllAndenes() {
-      try {
-        const response = await api.get(`convertidora/loadingdocks/status`);
-        if (response.status == 200 || response.status == 201) {
-          andenes.value = response.data;
-        }
-      } catch (e) {
-        console.log(e);
-      }
-    }
-
-    onMounted(() => {
-      getAllAndenes();
-    });
-
-    return {
-      andenes,
-      loading,
-      error,
-      getAllAndenes,
-      connect,
-      sendMessage,
-    };
-  },
-  {
-    persist: true,
+  async function getAllAndenes() {
+    const data = await apiGet("convertidora/loadingdocks/status");
+    if (data != null) andenes.value = data;
   }
-);
+
+  return {
+    andenes,
+    loading,
+    error,
+    getAllAndenes,
+    connect,
+    sendMessage,
+  };
+});

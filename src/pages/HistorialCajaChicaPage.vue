@@ -58,7 +58,7 @@ import modalEditCajaChica from "src/components/CajaChica/modalEditCajaChica.vue"
 import modalDeleteCajaChica from "src/components/CajaChica/modalDeleteCajaChica.vue";
 
 //import store
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 const notification = useNotificationAppStore();
 
 onMounted(() => {

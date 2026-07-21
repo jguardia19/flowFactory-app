@@ -128,7 +128,7 @@ const $q = useQuasar();
 import modalAdd from "src/components/Despacho/modalAdd.vue";
 
 //import store
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 import { useDespachoOrdersStore } from "src/stores/despacho-orders-store";
 const despacho = useDespachoOrdersStore();
 

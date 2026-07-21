@@ -91,7 +91,7 @@ import tableHistorial from "src/components/MateriaPrima/tableHistorial.vue";
 import itemMaterialBobina from "src/components/MateriaPrima/itemMaterialBobina.vue";
 
 //import store
-import { useNotificationAppStore } from "src/stores/notificationApp-store";
+import { useNotificationAppStore } from "src/shared/stores/notificationApp-store";
 const notification = useNotificationAppStore();
 
 //import composable
@@ -200,7 +200,7 @@ async function createMateriaPrima() {
       "convertidora/rawMaterialsCoils",
       objectMateriaPrima
     );
-    if ((response.status = 200 || response.status == 201)) {
+    if (response.status == 200 || response.status == 201) {
       notification.setActiveNotification(
         "success",
         "mdi-check-circle",
