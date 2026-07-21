@@ -1,0 +1,74 @@
+---
+description: Índice y mapa del proyecto Convertidora Continental
+alwaysApply: true
+---
+
+# Convertidora Continental — Índice del proyecto
+
+SPA empresarial Vue 3 + Quasar 2 para gestión operativa: producción, almacén, despacho, ventas, finanzas e inventario.
+
+## Stack
+
+- **Vue 3** + **Quasar 2** (Vite), **Pinia** + persistedstate, **Axios**, **vue-i18n**, **PWA** (Workbox)
+- API REST en `src/boot/axios.js` → `process.env.API_URL` (dev: localhost/gearManager-api, prod: 192.168.10.101)
+- WebSocket en `process.env.WS_URL` → stores `websocket-store`, `almacen-store-websocket`
+
+## Estructura clave
+
+| Carpeta | Propósito |
+|---------|-----------|
+| `src/pages/` | Vistas por ruta (~46 páginas) |
+| `src/components/` | UI por dominio (~30 módulos: MateriaPrima, Productos, Pedidos, Despacho…) |
+| `src/layouts/` | LoginLayout, MainLayout, ProduccionLayout, DespachoLayout |
+| `src/stores/` | Estado Pinia por dominio |
+| `src/composables/` | useApi, useForm, useFilterData, useWebSocketData |
+| `src/router/routes.js` | Todas las rutas y roles |
+| `src/boot/` | axios, i18n, directives |
+| `src/utils/` | errorHandler, validation |
+
+## Roles y prefijos URL
+
+Rutas protegidas: `meta.auth: true`. Auth en `sessionStorage.autenticado` + token en `localStorage.auth_token`.
+
+| Prefijo | Rol | Layout |
+|---------|-----|--------|
+| `/` | Login | LoginLayout |
+| `/Admin` | Administrador | MainLayout |
+| `/Operaciones` | Operaciones | MainLayout |
+| `/Vendedora` | Vendedor/a | MainLayout |
+| `/Almacen` | Almacén | MainLayout |
+| `/Produccion` | Línea producción | ProduccionLayout |
+| `/AlmacenDespacho` | Almacén despacho | MainLayout |
+| `/Despacho` | Despacho logístico | DespachoLayout |
+| `/configuraciones` | Config sistema | MainLayout |
+
+## Stores Pinia
+
+`login-store`, `base-store`, `products-store`, `orders-store`, `admin-orders-store`, `orders-seller-store`, `despacho-orders-store`, `ordenes-procesadas-store`, `almacen-store`, `almacen-store-websocket`, `cargo-cart-store`, `websocket-store`, `notificationApp-store`, `dark-mode-store`
+
+## Convenciones de código
+
+- Páginas reutilizadas entre roles (misma page, distinto prefijo en routes.js)
+- Componentes modales: `modal*.vue` dentro de carpeta del dominio
+- API: preferir `useApi()` composable o `api` de `src/boot/axios`
+- Notificaciones: `notificationApp-store`
+- Modal base: `src/components/base/BaseModal.vue`
+
+## Dónde buscar por funcionalidad
+
+| Funcionalidad | Página | Store / Componentes |
+|---------------|--------|---------------------|
+| Pedidos admin | `pages/PedidosPage.vue` | `admin-orders-store`, `components/Pedidos/` |
+| Despacho | `pages/despacho/` | `despacho-orders-store`, `components/Despacho/` |
+| Control salidas | `pages/almacen/ControlSalidasPage.vue` | `almacen-store`, `components/ControlSalidas/` |
+| Materia prima | `pages/MateriaPrimaRegistro.vue` | `components/MateriaPrima/` |
+| Finanzas | `pages/IngresosPage.vue`, `EgresosPage.vue` | `components/Ingresos-Egresos/` |
+| Config usuarios | `pages/configuration/` | `components/Users/`, `typeUser/` |
+
+## Comandos
+
+```bash
+npm run dev    # quasar dev
+npm run build  # quasar build
+npm run lint
+```

@@ -1,0 +1,41 @@
+---
+description: Patrones Vue/Quasar del proyecto
+globs: "**/*.{vue,js}"
+alwaysApply: false
+---
+
+# Patrones Vue/Quasar
+
+## Páginas
+
+- Composition API con `<script setup>` o Options API según archivo existente
+- Importar stores con `useXxxStore()` de Pinia
+- Tablas Quasar (`q-table`) + modales para CRUD
+- Skeleton: `components/skeleton/tableSkeletonLoader.vue`
+
+## Stores
+
+```js
+import { defineStore } from "pinia";
+import { api } from "src/boot/axios";
+
+export const useExampleStore = defineStore("example", {
+  state: () => ({ items: [], loading: false }),
+  persist: { enabled: true, storage: localStorage, paths: ["..."] },
+  actions: { async fetchItems() { /* api.get(...) */ } },
+});
+```
+
+## HTTP
+
+- Instancia: `import { api } from "src/boot/axios"`
+- Composable: `const { get, post, loading, error } = useApi()`
+- Token Bearer se inyecta automáticamente desde `localStorage.auth_token`
+
+## Rutas nuevas
+
+Agregar en `src/router/routes.js` bajo el prefijo de rol correcto con `meta: { auth: true }`.
+
+## i18n
+
+Traducciones en `src/i18n/es-ES/`, `en-US/`, `zh-CN/`.
