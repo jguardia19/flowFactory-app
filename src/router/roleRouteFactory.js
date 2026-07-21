@@ -149,9 +149,9 @@ const SHARED_CHILDREN = [
 
 const ADMIN_EXTRA = [
   {
-    path: "cuentasBancos",
-    name: "admin-cuentas-bancos",
-    component: () => import("pages/CuentasBancos.vue"),
+    path: "home",
+    name: "admin-home",
+    component: () => import("pages/HomePage.vue"),
     meta: authMeta,
   },
   {
