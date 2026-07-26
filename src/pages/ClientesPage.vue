@@ -1,14 +1,7 @@
 <template>
   <q-page padding class="bg-grey-2">
-    <modal-client
-      :modal="modal_client"
-      :title="titleModal"
-      :action="accion"
-      :datos="modelClient"
-      @save="saveClient"
-      @updated="updatedClient"
-      @close="closeModal"
-    ></modal-client>
+    <modal-client :modal="modal_client" :title="titleModal" :action="accion" :datos="modelClient" @save="saveClient"
+      @updated="updatedClient" @close="closeModal"></modal-client>
 
     <div class="row q-col-gutter-md">
       <!-- Header con título, búsqueda y botón de creación -->
@@ -18,11 +11,7 @@
             <div class="row items-center justify-between">
               <div class="col-12 col-md-4">
                 <div class="text-h5 text-weight-bold text-primary">
-                  <q-icon
-                    name="mdi-account-group"
-                    size="32px"
-                    class="q-mr-sm"
-                  />
+                  <q-icon name="mdi-account-group" size="32px" class="q-mr-sm" />
                   Directorio de Clientes
                   <q-chip color="secondary" text-color="white" class="q-ml-sm">
                     {{ clients.length }}
@@ -32,33 +21,19 @@
               <div class="col-12 col-md-8">
                 <div class="row items-center">
                   <div class="col-12 col-md-6 q-pr-md">
-                    <q-input
-                      label="Buscar cliente"
-                      outlined
-                      v-model="searchQuery"
-                      class="search-input"
-                    >
+                    <q-input label="Buscar cliente" outlined v-model="searchQuery" class="search-input">
                       <template v-slot:prepend>
                         <q-icon name="mdi-magnify" />
                       </template>
                       <template v-slot:append>
-                        <q-icon
-                          v-if="searchQuery !== ''"
-                          name="close"
-                          @click="searchQuery = ''"
-                          class="cursor-pointer"
-                        />
+                        <q-icon v-if="searchQuery !== ''" name="close" @click="searchQuery = ''"
+                          class="cursor-pointer" />
                       </template>
                     </q-input>
                   </div>
                   <div class="col-12 col-md-6 text-right q-mt-sm q-mt-md-none">
-                    <q-btn
-                      label="Crear cliente"
-                      color="secondary"
-                      icon-right="mdi-account-plus"
-                      class="create-btn"
-                      @click="addClient()"
-                    ></q-btn>
+                    <q-btn label="Crear cliente" color="secondary" icon-right="mdi-account-plus" class="create-btn"
+                      @click="addClient()"></q-btn>
                   </div>
                 </div>
               </div>
@@ -82,12 +57,7 @@
             </div>
 
             <div v-else class="container-card-users">
-              <div
-                class="card-user"
-                v-for="(item, index) of filteredClients"
-                :key="index"
-                @click="verCliente(item.id)"
-              >
+              <div class="card-user" v-for="(item, index) of filteredClients" :key="index" @click="verCliente(item.id)">
                 <div class="content">
                   <div class="avatar">
                     <q-avatar color="secondary" text-color="white" size="50px">
@@ -108,22 +78,10 @@
                       {{ item.email || "Sin correo" }}
                     </p>
                     <div class="actions">
-                      <q-btn
-                        flat
-                        round
-                        color="primary"
-                        icon="mdi-eye"
-                        @click.stop="verCliente(item.id)"
-                      >
+                      <q-btn flat round color="primary" icon="mdi-eye" @click.stop="verCliente(item.id)">
                         <q-tooltip>Ver detalles</q-tooltip>
                       </q-btn>
-                      <q-btn
-                        flat
-                        round
-                        color="warning"
-                        icon="mdi-pencil"
-                        @click.stop="editedItem(item)"
-                      >
+                      <q-btn flat round color="warning" icon="mdi-pencil" @click.stop="editedItem(item)">
                         <q-tooltip>Editar cliente</q-tooltip>
                       </q-btn>
                     </div>
@@ -140,7 +98,7 @@
 
 <script setup>
 import { api } from "src/boot/axios";
-import { useRouter } from "vue-router";
+import { useRouter, useRoute } from "vue-router";
 import { ref, reactive, onMounted, computed } from "vue";
 
 //import store
@@ -151,6 +109,7 @@ const notification = useNotificationAppStore();
 import modalClient from "src/components/Clients/modalClient.vue";
 
 const router = useRouter();
+const route = useRoute();
 
 onMounted(() => {
   getAllClients();
@@ -270,7 +229,8 @@ const closeModal = () => {
 };
 
 const verCliente = (id) => {
-  router.push({ path: `/admin/cliente/${id}` });
+  const role = route.path.split("/")[1]?.toLowerCase();
+  router.push({ name: `${role}-cliente-detalle`, params: { id } });
 };
 </script>
 

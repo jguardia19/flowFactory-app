@@ -410,7 +410,7 @@ const escaneando = async () => {
   getAllHistoryExtractionCoil();
 };
 
-const selectedItem = () => {};
+const selectedItem = () => { };
 
 const closeModal = () => {
   modelAdd.amount = 0;
@@ -600,7 +600,7 @@ $transition-speed: 0.3s;
   .products-container {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 5px;
+    gap: 20px;
 
     .product-item {
       cursor: pointer;

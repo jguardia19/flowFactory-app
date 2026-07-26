@@ -97,10 +97,10 @@ const saveProductionLine = async () => {
 
 const viewInformation = (item) => {
   action.value = "edit";
-  idEdit.value = item.value.id;
-  modelProductionLine.name = item.value.name;
-  modelProductionLine.description = item.value.description;
-  modelProductionLine.status = item.value.status;
+  idEdit.value = item.id;
+  modelProductionLine.name = item.name;
+  modelProductionLine.description = item.description;
+  modelProductionLine.status = item.status;
   modal_line.value = true;
 };
 

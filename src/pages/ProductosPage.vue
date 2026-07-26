@@ -18,7 +18,7 @@
                   Productos
                   <q-badge color="primary" class="q-ml-sm">{{
                     productsStore.totalProducts
-                    }}</q-badge>
+                  }}</q-badge>
                 </div>
               </div>
               <div class="col-12 col-md-6">
@@ -244,6 +244,7 @@ const columns = [
 
 onMounted(() => {
   productsStore.connect();
+  productsStore.getAllProducts();
   getAllColors();
 });
 

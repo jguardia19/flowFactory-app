@@ -39,8 +39,8 @@ const props = defineProps({
 const emit = defineEmits(["viewDetail", "viewHistory"]);
 
 const { datos } = toRefs(props);
-const viewDetail = () => {
-  emit("viewDetail", datos);
+const viewDetail = (lineData) => {
+  emit("viewDetail", lineData);
 };
 
 const viewHistory = (lineData) => {

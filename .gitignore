@@ -31,4 +31,6 @@ yarn-error.log*
 
 # local .env files
 .env.local*
-quasar.config.js
+.env.development
+.env.production
+.env

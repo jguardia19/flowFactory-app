@@ -311,7 +311,7 @@ const formatTime = (timestamp) => {
 
 .q-item.q-router-link--active,
 .q-item--active {
-  color: $yellow_horizon !important;
+  color: #FFF !important;
 }
 
 .container-user {

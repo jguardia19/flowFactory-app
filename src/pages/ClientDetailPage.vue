@@ -10,7 +10,7 @@
     <div class="row q-mb-md">
       <div class="col-12">
         <div class="breadcrumb">
-          <router-link to="/admin/clientes" class="text-primary">
+          <router-link :to="clientesListPath" class="text-primary">
             <q-icon name="mdi-account-group" size="18px" class="q-mr-xs" />
             Clientes
           </router-link>
@@ -315,6 +315,11 @@ const CardDataClient = defineAsyncComponent(() =>
 );
 
 const route = useRoute();
+
+const clientesListPath = computed(() => {
+  const role = route.path.split("/")[1];
+  return `/${role}/clientes`;
+});
 
 onMounted(async () => {
   try {
